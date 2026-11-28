@@ -168,6 +168,47 @@ void main() {
 
   });
 
+  // Issue #28: in the Arabic locale the single `d` token fell back to
+  // day.toString(), so "d/m" printed Western digits for the day and Eastern
+  // ones for the month ("5/٩").
+  group('Arabic digits in every numeric token (issue #28)', () {
+    // 5 Ramadan 1445, the date used in the issue report
+    final issueDate = HijriCalendar()
+      ..hYear = 1445
+      ..hMonth = 9
+      ..hDay = 5;
+    // 29 May 2018 is 14 Ramadan 1439 (the README example date)
+    final readmeDate = HijriCalendar.fromDate(DateTime(2018, 5, 29));
+
+    tearDown(() => HijriCalendar.setLocal('en'));
+
+    test('single d uses Eastern digits like m and yy', () {
+      HijriCalendar.setLocal('ar');
+      expect(issueDate.toFormat("d"), equals("٥"));
+      expect(issueDate.toFormat("d/m"), equals("٥/٩"));
+      expect(issueDate.toFormat("d/m/yy"), equals("٥/٩/٤٥"));
+      expect(readmeDate.toFormat("d/m/yy"), equals("١٤/٩/٣٩"));
+    });
+
+    test('no Western digit survives in any numeric token', () {
+      HijriCalendar.setLocal('ar');
+      for (final f in ["d", "dd", "m", "mm", "yy", "yyyy", "d/m/yy"]) {
+        expect(
+          readmeDate.toFormat(f),
+          isNot(matches(RegExp(r'[0-9]'))),
+          reason: f,
+        );
+      }
+    });
+
+    test('English output is unchanged', () {
+      HijriCalendar.setLocal('en');
+      expect(issueDate.toFormat("d"), equals("5"));
+      expect(issueDate.toFormat("d/m"), equals("5/9"));
+      expect(readmeDate.toFormat("d/m/yy"), equals("14/9/39"));
+    });
+  });
+
   // Regression for issue #25: setLocal with an unregistered locale used to
   // silently corrupt the static `language` and crash later in _local[language]!
   // with a confusing "Null check operator used on a null value" error.

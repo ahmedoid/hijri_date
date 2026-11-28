@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Fix: in the Arabic locale the single `d` format token now uses Eastern Arabic
+  digits like `m`, `mm`, `dd`, `yy` and `yyyy` (`toFormat("d/m")` returned
+  `5/٩`, now `٥/٩`; #28). English output is unchanged.
+
 ## 3.0.1
 - Fix: `HijriCalendar.setLocal(...)` no longer silently corrupts the static
   locale when given an unregistered code; it now throws an `ArgumentError`

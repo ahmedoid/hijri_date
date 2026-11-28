@@ -260,7 +260,7 @@ class HijriCalendar {
       newFormat = newFormat.replaceFirst("dd", dayString);
     } else {
       if (newFormat.contains("d")) {
-        newFormat = newFormat.replaceFirst("d", day.toString());
+        newFormat = newFormat.replaceFirst("d", dayString);
       }
     }
 
