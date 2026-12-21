@@ -20,7 +20,7 @@ void main() {
     });
     test('format date', () {
       expect(HijriCalendar.fromDate(DateTime(2018, 5, 27)).toFormat("dd mm yy"),
-          equals("12 9 39"));
+          equals("12 09 39"));
     });
     test('is valid date', () {
       expect(_hijriDate.isValid(), equals(false));
@@ -195,6 +195,55 @@ void main() {
 
     test('supportedLocales reflects built-ins', () {
       expect(HijriCalendar.supportedLocales, containsAll(['en', 'ar', 'tr']));
+    });
+  });
+
+  // Regression for issue #28: `dd` and `mm` were replaced with the unpadded
+  // day and month, so "dd/mm/yyyy" produced "5/9/1445" instead of
+  // "05/09/1445", unlike intl's DateFormat.
+  group('zero-padded dd and mm (issue #28)', () {
+    // 5 Ramadan 1445, the date from the issue report.
+    final issueDate = HijriCalendar()
+      ..hYear = 1445
+      ..hMonth = 9
+      ..hDay = 5;
+
+    tearDown(() => HijriCalendar.setLocal('en'));
+
+    test('dd and mm pad single digits with zeros', () {
+      HijriCalendar.setLocal('en');
+      expect(issueDate.toFormat("dd/mm/yyyy"), equals("05/09/1445"));
+      expect(issueDate.toFormat("dd mm yy"), equals("05 09 45"));
+      expect(issueDate.toFormat("dd"), equals("05"));
+      expect(issueDate.toFormat("mm"), equals("09"));
+    });
+
+    test('d and m stay unpadded', () {
+      HijriCalendar.setLocal('en');
+      expect(issueDate.toFormat("d/m/yyyy"), equals("5/9/1445"));
+      expect(issueDate.toFormat("d"), equals("5"));
+      expect(issueDate.toFormat("m"), equals("9"));
+    });
+
+    test('two-digit days and months are unchanged', () {
+      HijriCalendar.setLocal('en');
+      final cal = HijriCalendar()
+        ..hYear = 1439
+        ..hMonth = 10
+        ..hDay = 30;
+      expect(cal.toFormat("dd/mm/yyyy"), equals("30/10/1439"));
+    });
+
+    test('Arabic pads with the Eastern Arabic zero', () {
+      HijriCalendar.setLocal('ar');
+      expect(issueDate.toFormat("dd/mm/yyyy"), equals("٠٥/٠٩/١٤٤٥"));
+    });
+
+    test('toString and gregorianToHijri return padded dates', () {
+      HijriCalendar.setLocal('en');
+      // 20 May 2020 is 27 Ramadan 1441.
+      expect(HijriCalendar.fromDate(DateTime(2020, 5, 20)).toString(),
+          equals("27/09/1441"));
     });
   });
 }
