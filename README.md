@@ -61,6 +61,7 @@ Hijri Calendar Converter
   var _format = HijriCalendar.now();
   print(_format.fullDate()); //Thulatha, Ramadan 14, 1439 h
   print(_format.toFormat("mm dd yy")); //09 14 39
+  print(_format.toFormat("d/m/yyyy")); //14/9/1439 (d and m are not padded)
 ```
   ##### Compare
 
@@ -71,4 +72,3 @@ Hijri Calendar Converter
   print(_today.isAtSameMomentAs(1440, 11, 12)); // false
 
   ```
-
