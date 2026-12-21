@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Fix: the `dd` and `mm` format tokens now zero-pad, so
+  `toFormat("dd/mm/yyyy")` returns `05/09/1445` instead of `5/9/1445`,
+  matching intl's `DateFormat` (#28). `d` and `m` are unchanged and stay
+  unpadded. `toString()` and `gregorianToHijri()` return values are padded
+  too, since they format with `dd/mm/yyyy` internally.
+
 ## 3.0.1
 - Fix: `HijriCalendar.setLocal(...)` no longer silently corrupts the static
   locale when given an unregistered code; it now throws an `ArgumentError`
