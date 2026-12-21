@@ -256,8 +256,14 @@ class HijriCalendar {
       yearString = year.toString();
     }
 
+    // `dd` and `mm` are two-digit, zero-padded tokens (like intl's DateFormat);
+    // `d` and `m` stay unpadded. Arabic pads with the Eastern Arabic zero.
+    final String zeroPad = language == 'ar' ? '٠' : '0';
+    final String dayStringPadded = dayString.padLeft(2, zeroPad);
+    final String monthStringPadded = monthString.padLeft(2, zeroPad);
+
     if (newFormat.contains("dd")) {
-      newFormat = newFormat.replaceFirst("dd", dayString);
+      newFormat = newFormat.replaceFirst("dd", dayStringPadded);
     } else {
       if (newFormat.contains("d")) {
         newFormat = newFormat.replaceFirst("d", day.toString());
@@ -279,7 +285,7 @@ class HijriCalendar {
     //============== Month ========================//
     // 1
     if (newFormat.contains("mm")) {
-      newFormat = newFormat.replaceFirst("mm", monthString);
+      newFormat = newFormat.replaceFirst("mm", monthStringPadded);
     } else {
       newFormat = newFormat.replaceFirst("m", monthString);
     }
